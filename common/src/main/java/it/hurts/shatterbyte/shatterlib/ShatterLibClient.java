@@ -77,10 +77,10 @@ public final class ShatterLibClient {
         ShatterLibPostEffects.init();
 
         TweenSystem.init();
-        EntityTrailRegistry.registerProvider(EntityType.ARROW, TestArrowTrail::new);
         ShatterLibClient.registerEntryWidgets();
 
         if (ShatterLibServices.platform().isDevelopmentEnvironment()) {
+            EntityTrailRegistry.registerProvider(EntityType.ARROW, TestArrowTrail::new);
             ConfigManager.register(ShatterLib.MOD_ID, CONFIG);
         }
     }

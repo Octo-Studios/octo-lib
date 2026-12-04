@@ -18,7 +18,18 @@ dependencies {
     compileOnly group: 'org.ow2.asm', name: 'asm', version: '9.9'
     annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.5.3'
     implementation "de.marhali:json5-java:3.0.0"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testImplementation 'org.mockito:mockito-core:5.20.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
 }
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    jvmArgs '-XX:+EnableDynamicAgentLoading'
+}
+
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
 configurations {
     commonJava {

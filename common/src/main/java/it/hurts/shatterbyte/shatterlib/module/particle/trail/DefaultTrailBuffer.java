@@ -39,7 +39,7 @@ public class DefaultTrailBuffer implements TrailBuffer {
             return;
         }
 
-        var now = level.getGameTime() + partialTick;
+        double now = level.getGameTime() + (double) partialTick;
         if (Double.isNaN(lastFrameTime)) {
             lastFrameTime = now;
         }
@@ -47,7 +47,7 @@ public class DefaultTrailBuffer implements TrailBuffer {
         var deltaTicks = now - lastFrameTime;
         lastFrameTime = now;
 
-        if (deltaTicks > 0 && deltaTicks < 5) {
+        if (deltaTicks > 0) {
             for (var point : points) {
                 point.ageTicks += deltaTicks;
             }

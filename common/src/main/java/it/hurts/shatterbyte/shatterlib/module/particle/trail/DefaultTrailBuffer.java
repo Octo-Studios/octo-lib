@@ -39,15 +39,11 @@ public class DefaultTrailBuffer implements TrailBuffer {
             return;
         }
 
-        var now = level.getGameTime() + partialTick;
-        if (Double.isNaN(lastFrameTime)) {
-            lastFrameTime = now;
-        }
-
+        var now = level.getGameTime() + (double) partialTick;
         var deltaTicks = now - lastFrameTime;
         lastFrameTime = now;
 
-        if (deltaTicks > 0 && deltaTicks < 5) {
+        if (deltaTicks > 0) {
             for (var point : points) {
                 point.ageTicks += deltaTicks;
             }

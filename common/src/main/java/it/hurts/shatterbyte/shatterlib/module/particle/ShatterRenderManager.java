@@ -1,7 +1,6 @@
 package it.hurts.shatterbyte.shatterlib.module.particle;
 
 import it.hurts.shatterbyte.shatterlib.client.shake.ShakeSystem;
-//import it.hurts.shatterbyte.byteapi.module.config.ConfigManager;
 import lombok.Getter;
 import net.minecraft.client.multiplayer.ClientLevel;
 import org.apache.logging.log4j.util.Cast;
@@ -10,7 +9,7 @@ import java.util.*;
 
 public class ShatterRenderManager {
 
-    static long lastTick = 0;
+    static long lastTick = Long.MIN_VALUE;
     @Getter
     static Queue<RenderProvider<?, ?>> providers = new ArrayDeque<>();
     static WeakHashMap<RenderProvider<?, ?>, RenderBuffer<?, ?>> map = new WeakHashMap<>();
@@ -18,7 +17,7 @@ public class ShatterRenderManager {
     public static void worldExit() {
         map.clear();
         providers.clear();
-        //ConfigManager.reloadAll();
+        lastTick = Long.MIN_VALUE;
     }
 
     public static void clientTick(ClientLevel level) {
@@ -26,7 +25,6 @@ public class ShatterRenderManager {
         if (time == lastTick) return;
         lastTick = time;
 
-        // 2. process all providers as before
         var iterator = providers.iterator();
         while (iterator.hasNext()) {
             var p = iterator.next();

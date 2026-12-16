@@ -2,7 +2,6 @@ package it.hurts.shatterbyte.shatterlib.module.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import it.hurts.shatterbyte.shatterlib.module.config.ConfigManager;
 import it.hurts.shatterbyte.shatterlib.module.config.network.TestScreenPacket;
@@ -12,17 +11,23 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 import net.minecraft.server.permissions.Permissions;
 
 public class ShatterLibCommand {
+    private static final PermissionProviderCheck<CommandSourceStack> ADMIN = new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext, Commands.CommandSelection commandSelection) {
         dispatcher.register(getBuilder());
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> getBuilder() {
-        LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal("shatterlib").requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+        LiteralArgumentBuilder<CommandSourceStack> builder = Commands.literal("shatterlib").requires(ADMIN)
                 .then(Commands.literal("config")
                         .then(Commands.literal("reload")
                                 .then(Commands.literal("all")
@@ -42,10 +47,10 @@ public class ShatterLibCommand {
                                             context.getSource().sendSystemMessage(Component.literal(counter + " configs reloaded successfully!"));
                                             return Command.SINGLE_SUCCESS;
                                         }))
-                                .then(Commands.argument("path", StringArgumentType.string())
-                                        .suggests((context, b) -> SharedSuggestionProvider.suggest(ConfigManager.getCommonAndServerPaths().stream().map(string -> '"'+string+'"'), b))
+                                .then(Commands.argument("path", StringArgument.string())
+                                        .suggests(SuggestionProviders.serverOnly((server, context, suggestions) -> SuggestionContext.suggest(ConfigManager.getCommonAndServerPaths().stream().map(string -> '"'+string+'"'), suggestions)))
                                         .executes(context -> {
-                                            String path = context.getArgument("path", String.class);
+                                            String path = StringArgument.getString(context, "path");
                                             if (!ConfigManager.reload(path, context.getSource().getServer())) {
                                                 context.getSource().sendFailure(Component.literal("Failed to reload: "+path));
                                                 return 0;

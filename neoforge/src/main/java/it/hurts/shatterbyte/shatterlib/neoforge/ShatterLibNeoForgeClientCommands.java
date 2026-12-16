@@ -1,12 +1,10 @@
 package it.hurts.shatterbyte.shatterlib.neoforge;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import it.hurts.shatterbyte.shatterlib.module.command.ShatterLibClientCommand;
-import it.hurts.shatterbyte.shatterlib.module.config.ConfigManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
 
 public final class ShatterLibNeoForgeClientCommands {
     private ShatterLibNeoForgeClientCommands() {
@@ -18,10 +16,10 @@ public final class ShatterLibNeoForgeClientCommands {
                         .then(Commands.literal("reload")
                                 .then(Commands.literal("all")
                                         .executes(context -> ShatterLibClientCommand.reloadAll(message -> context.getSource().sendSuccess(() -> message, false))))
-                                .then(Commands.argument("path", StringArgumentType.string())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.getClientPaths().stream().map(string -> '"' + string + '"'), builder))
+                                .then(Commands.argument("path", StringArgument.string())
+                                        .suggests(ShatterLibClientCommand.pathSuggestions())
                                         .executes(context -> ShatterLibClientCommand.reloadOne(
-                                                context.getArgument("path", String.class),
+                                                StringArgument.getString(context, "path"),
                                                 message -> context.getSource().sendSuccess(() -> message, false)
                                         ))))));
     }

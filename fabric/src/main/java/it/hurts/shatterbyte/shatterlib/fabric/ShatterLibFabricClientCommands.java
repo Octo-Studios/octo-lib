@@ -1,12 +1,10 @@
 package it.hurts.shatterbyte.shatterlib.fabric;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import it.hurts.shatterbyte.shatterlib.module.command.ShatterLibClientCommand;
-import it.hurts.shatterbyte.shatterlib.module.config.ConfigManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
 
 public final class ShatterLibFabricClientCommands {
     private ShatterLibFabricClientCommands() {
@@ -18,10 +16,10 @@ public final class ShatterLibFabricClientCommands {
                         .then(ClientCommands.literal("reload")
                                 .then(ClientCommands.literal("all")
                                         .executes(context -> ShatterLibClientCommand.reloadAll(message -> context.getSource().getPlayer().sendOverlayMessage(message))))
-                                .then(ClientCommands.argument("path", StringArgumentType.string())
-                                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(ConfigManager.getClientPaths().stream().map(string -> '"' + string + '"'), builder))
+                                .then(ClientCommands.argument("path", StringArgument.string())
+                                        .suggests(ShatterLibClientCommand.pathSuggestions())
                                         .executes(context -> ShatterLibClientCommand.reloadOne(
-                                                context.getArgument("path", String.class),
+                                                StringArgument.getString(context, "path"),
                                                 message -> context.getSource().getPlayer().sendOverlayMessage(message)
                                         ))))));
     }

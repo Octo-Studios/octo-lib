@@ -1,11 +1,17 @@
 package it.hurts.shatterbyte.shatterlib.module.command;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import it.hurts.shatterbyte.shatterlib.module.config.ConfigManager;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 
 public class ShatterLibClientCommand {
+    public static <T> SuggestionProvider<T> pathSuggestions() {
+        return new SuggestLiteralString(ConfigManager.getClientPaths().stream().map(path -> '"' + path + '"').toList()).toBrigadier();
+    }
+
     public static int reloadAll(java.util.function.Consumer<Component> feedback) {
         int counter = 0;
 

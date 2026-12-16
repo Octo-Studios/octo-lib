@@ -40,6 +40,13 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+configurations {
+    localRuntime {
+        canBeResolved = false
+        canBeConsumed = false
+    }
+}
+
 dependencies {
     jarJar(implementation("de.marhali:json5-java:3.0.0")) {
         version {
@@ -48,8 +55,15 @@ dependencies {
         }
     }
 
-    //compileOnly "net.caffeinemc:sodium-neoforge:${sodium_version}"
+    compileOnly "net.caffeinemc:sodium-neoforge:${sodium_version}"
+    localRuntime "net.caffeinemc:sodium-neoforge:${sodium_version}"
+
     //compileOnly "maven.modrinth:iris:${iris_version}-neoforge"
+    //localRuntime "maven.modrinth:iris:${iris_version}-neoforge"
+}
+
+configurations.named('runtimeClasspath') {
+    extendsFrom configurations.localRuntime
 }
 
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)

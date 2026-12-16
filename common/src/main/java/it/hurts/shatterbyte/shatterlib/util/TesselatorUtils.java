@@ -24,9 +24,7 @@ import java.awt.Color;
 import java.util.function.Function;
 
 public class TesselatorUtils {
-    public static final RenderPipeline TRAIL_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
-            .withDepthStencilState(DepthStencilState.DEFAULT)
-            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
+    public static final RenderPipeline.Snippet TRAIL_SNIPPET = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
             .withShaderDefine("PER_FACE_LIGHTING")
             .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
@@ -39,6 +37,11 @@ public class TesselatorUtils {
             .withPolygonMode(PolygonMode.FILL)
             .withVertexBinding(0, DefaultVertexFormat.ENTITY)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .buildSnippet();
+
+    public static final RenderPipeline TRAIL_PIPELINE = RenderPipeline.builder(TRAIL_SNIPPET)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withLocation(Identifier.fromNamespaceAndPath(ShatterLib.MOD_ID, "trail"))
             .build();
 
@@ -52,7 +55,7 @@ public class TesselatorUtils {
                         .sortOnUpload()
                         .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                         .createRenderSetup();
-                return RenderType.create("entity_translucent_cull", renderSetup);
+                return RenderType.create("shatterlib_trail", renderSetup);
             }
     );
 
